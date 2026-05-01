@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="StepAcademy Davomat Tizimi — Kirish sahifasi">
+    <title>Kirish — StepAcademy</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .login-floating-shapes {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.05;
+            animation: float 8s ease-in-out infinite;
+        }
+        .floating-shape:nth-child(1) {
+            width: 300px; height: 300px;
+            background: var(--accent);
+            top: -100px; right: -50px;
+            animation-delay: 0s;
+        }
+        .floating-shape:nth-child(2) {
+            width: 200px; height: 200px;
+            background: var(--success);
+            bottom: -50px; left: -30px;
+            animation-delay: 2s;
+        }
+        .floating-shape:nth-child(3) {
+            width: 150px; height: 150px;
+            background: var(--info);
+            top: 50%; left: 20%;
+            animation-delay: 4s;
+        }
+        .password-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 4px;
+        }
+        .password-field {
+            position: relative;
+        }
+        .password-field .form-input {
+            padding-right: 44px;
+        }
+        .btn-loading {
+            pointer-events: none;
+        }
+        .btn-loading .btn-text { display: none; }
+        .btn-loading .btn-spinner { display: inline-block; }
+        .btn-spinner {
+            display: none;
+            width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-floating-shapes">
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+    </div>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-logo">SA</div>
+            <h2 class="login-title">StepAcademy</h2>
+            <p class="login-subtitle">Davomat tizimiga kirish</p>
+
+            <div class="login-error" id="loginError"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="loginInput">Login</label>
+                    <input type="text" class="form-input" id="loginInput"
+                           placeholder="Login kiriting" autocomplete="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="passwordInput">Parol</label>
+                    <div class="password-field">
+                        <input type="password" class="form-input" id="passwordInput"
+                               placeholder="Parol kiriting" autocomplete="current-password" required>
+                        <button type="button" class="password-toggle" id="passwordToggle">👁</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-full mt-16" id="loginBtn">
+                    <span class="btn-text">Kirish</span>
+                    <span class="btn-spinner"></span>
+                </button>
+            </form>
+
+            <p class="text-center text-muted" style="margin-top: 24px; font-size: 0.8rem;">
+                StepAcademy Davomat Tizimi v2.0
+            </p>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/login.js"></script>
+</body>
+</html>

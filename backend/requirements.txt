@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+sqlalchemy
+python-jose[cryptography]
+passlib[bcrypt]
+python-dotenv
+python-multipart
+openpyxl
+opencv-python-headless
+numpy
+deepface

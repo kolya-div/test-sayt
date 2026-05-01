@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polygon Editor — StepAcademy</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+    
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .app-header {
+            padding: 16px 24px;
+            background: var(--glass);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+        #map {
+            flex: 1;
+            width: 100%;
+            background: #e5e5e5;
+            z-index: 1;
+        }
+        .editor-tools {
+            position: absolute;
+            top: 80px;
+            right: 24px;
+            z-index: 1000;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            width: 300px;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        /* Leaflet Controls Dark Theme adjustments */
+        .leaflet-control-container .leaflet-bar {
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+        .leaflet-control-container .leaflet-bar a {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .leaflet-control-container .leaflet-bar a:hover {
+            background-color: var(--surface-hover);
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="flex-center gap-12">
+            <button class="btn btn-ghost btn-sm" onclick="window.location.href='/dashboard'">
+                <i data-lucide="arrow-left"></i> Orqaga
+            </button>
+            <h3 style="font-size: 1.1rem; margin-left: 12px;">Polygon Editor</h3>
+        </div>
+        <div class="flex-center gap-12">
+            <span class="badge badge-warning" id="modeIndicator">Doira rejimi faol</span>
+        </div>
+    </header>
+
+    <div id="map"></div>
+
+    <div class="editor-tools">
+        <h4 class="mb-16">Hududni belgilash</h4>
+        <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 20px;">
+            1. Chapdagi asboblar panelidan ko'pburchak (polygon) asbobini tanlang.<br>
+            2. Xaritada hudud chegaralarini chizib chiqing.<br>
+            3. "Saqlash" tugmasini bosing.
+        </p>
+        
+        <div class="form-group mb-16">
+            <label class="form-label">Manzil nomi</label>
+            <input type="text" id="polyAddress" class="form-input" placeholder="StepAcademy Ofisi">
+        </div>
+        
+        <button class="btn btn-primary w-full" id="btnSavePoly">
+            <i data-lucide="save"></i> Saqlash va Polygon rejimiga o'tish
+        </button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/map-editor.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

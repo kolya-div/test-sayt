@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — StepAcademy Davomat Tizimi</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <div class="navbar-logo">SA</div>
+            <h2>StepAcademy</h2>
+        </div>
+        <div class="navbar-actions">
+            <span class="badge badge-success" style="padding: 6px 12px; margin-right: 12px;" id="systemStatus">
+                Tizim faol
+            </span>
+            <span class="text-muted" style="margin-right: 16px; font-weight: 500;" id="adminName">Admin</span>
+            <button class="btn btn-ghost btn-sm" onclick="API.logout()">
+                <i data-lucide="log-out" style="width: 16px; height: 16px;"></i> Chiqish
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="section-header">
+            <div>
+                <h1>Boshqaruv Paneli</h1>
+                <p class="text-muted" id="currentDate">Bugungi sana: ...</p>
+            </div>
+            <div class="flex gap-12">
+                <button class="btn btn-ghost" onclick="app.downloadExcel()">
+                    <i data-lucide="download"></i> Excel
+                </button>
+                <button class="btn btn-primary" onclick="openModal('addWorkerModal')">
+                    <i data-lucide="user-plus"></i> Yangi ishchi
+                </button>
+                <button class="btn btn-ghost" onclick="openModal('settingsModal')">
+                    <i data-lucide="settings"></i> Sozlamalar
+                </button>
+                <button class="btn btn-danger" onclick="app.resetDaily()">
+                    <i data-lucide="refresh-cw"></i> Kunni tugatish
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon purple"><i data-lucide="users"></i></div>
+                <div class="stat-info">
+                    <p>Jami ishchilar</p>
+                    <h4 id="statTotal">0</h4>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i data-lucide="user-check"></i></div>
+                <div class="stat-info">
+                    <p>Bugun kelgan</p>
+                    <h4 id="statPresent">0</h4>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red"><i data-lucide="user-minus"></i></div>
+                <div class="stat-info">
+                    <p>Kelmagan</p>
+                    <h4 id="statAbsent">0</h4>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue"><i data-lucide="pie-chart"></i></div>
+                <div class="stat-info">
+                    <p>Davomat foizi</p>
+                    <h4 id="statPercent">0%</h4>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workers List -->
+        <div class="glass-card">
+            <div class="section-header">
+                <h3>Ishchilar ro'yxati</h3>
+                <div class="search-box">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="searchInput" placeholder="Ism yoki mutaxassislik bo'yicha qidiruv...">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="workersTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>F.I.SH.</th>
+                            <th>Mutaxassislik</th>
+                            <th>Face ID</th>
+                            <th>Bugun</th>
+                            <th style="text-align: right;">Amallar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="workersList">
+                        <!-- Javascript generates rows here -->
+                        <tr><td colspan="6" class="text-center text-muted" style="padding: 40px;">Yuklanmoqda...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Add Worker Modal -->
+    <div class="modal-overlay" id="addWorkerModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Yangi ishchi qo'shish</h3>
+                <button class="modal-close" onclick="closeModal('addWorkerModal')">✕</button>
+            </div>
+            <form id="addWorkerForm">
+                <div class="form-group">
+                    <label class="form-label">F.I.SH.</label>
+                    <input type="text" id="wFullName" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tug'ilgan sana (Ixtiyoriy)</label>
+                    <input type="text" id="wBirthDate" class="form-input" placeholder="01/01/2000">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mutaxassislik</label>
+                    <input type="text" id="wSpec" class="form-input" placeholder="Python Dasturchi">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tizimga kirish logini</label>
+                    <input type="text" id="wLogin" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Parol</label>
+                    <input type="text" id="wPassword" class="form-input" required>
+                </div>
+                <div class="flex gap-12 mt-24">
+                    <button type="button" class="btn btn-ghost w-full" onclick="closeModal('addWorkerModal')">Bekor qilish</button>
+                    <button type="submit" class="btn btn-primary w-full">Qo'shish</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Face Modal -->
+    <div class="modal-overlay" id="faceModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Face ID o'rnatish</h3>
+                <button class="modal-close" onclick="closeModal('faceModal'); app.stopRegisterCamera()">✕</button>
+            </div>
+            <p class="text-muted mb-16">Ishchining aniq, to'g'ridan, ko'zoynaksiz va yaxshi yoritilgan rasmini oling.</p>
+            
+            <div class="face-scan-container" style="border-radius: var(--radius-md);">
+                <video id="registerVideo" autoplay playsinline muted></video>
+                <div class="face-oval-overlay">
+                    <div class="face-oval" style="width: 180px; height: 240px; border-width: 2px;"></div>
+                </div>
+            </div>
+            
+            <div class="flex gap-12 mt-24">
+                <button type="button" class="btn btn-ghost w-full" id="btnUploadFace">
+                    <i data-lucide="upload"></i> Rasm yuklash
+                </button>
+                <input type="file" id="uploadFaceFile" accept="image/*" style="display: none;">
+                <button type="button" class="btn btn-primary w-full" id="btnCaptureFace">
+                    <i data-lucide="camera"></i> Suratga olish
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Send Message Modal -->
+    <div class="modal-overlay" id="messageModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Xabar yuborish</h3>
+                <button class="modal-close" onclick="closeModal('messageModal')">✕</button>
+            </div>
+            <p class="text-muted mb-16" id="messageTargetName">Kimgadir xabar yozish...</p>
+            <form id="sendMessageForm">
+                <div class="form-group">
+                    <label class="form-label">Xabar matni</label>
+                    <textarea id="messageText" class="form-input" required placeholder="Xabarni bu yerga yozing..."></textarea>
+                </div>
+                <div class="flex gap-12 mt-24">
+                    <button type="button" class="btn btn-ghost w-full" onclick="closeModal('messageModal')">Bekor qilish</button>
+                    <button type="submit" class="btn btn-primary w-full">
+                        <i data-lucide="send"></i> Yuborish
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Joylashuv Sozlamalari</h3>
+                <button class="modal-close" onclick="closeModal('settingsModal')">✕</button>
+            </div>
+            <div class="mb-24 flex gap-12" style="background: var(--surface); padding: 4px; border-radius: var(--radius-md);">
+                <button class="btn btn-sm w-full" id="tabCircle" style="background: var(--accent); color: white;">Doira Rejimi</button>
+                <button class="btn btn-ghost btn-sm w-full" id="tabPolygon" onclick="window.location.href='/map-editor'">Polygon Rejimi (Xarita)</button>
+            </div>
+            
+            <form id="settingsForm">
+                <div class="form-group">
+                    <label class="form-label">Manzil nomi</label>
+                    <input type="text" id="setAddress" class="form-input" required>
+                </div>
+                <div class="flex gap-12">
+                    <div class="form-group w-full">
+                        <label class="form-label">Kenglik (Latitude)</label>
+                        <input type="number" step="any" id="setLat" class="form-input" required>
+                    </div>
+                    <div class="form-group w-full">
+                        <label class="form-label">Uzunlik (Longitude)</label>
+                        <input type="number" step="any" id="setLng" class="form-input" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ruxsat etilgan masofa (metr) - faqat doira rejimi uchun</label>
+                    <input type="number" id="setRadius" class="form-input" required>
+                </div>
+                <div class="flex gap-12 mt-24">
+                    <button type="button" class="btn btn-ghost w-full" onclick="closeModal('settingsModal')">Bekor qilish</button>
+                    <button type="submit" class="btn btn-primary w-full">Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

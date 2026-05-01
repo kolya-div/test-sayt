@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Davomat — StepAcademy</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .app-header {
+            padding: 16px 24px;
+            background: var(--glass);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .attendance-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative;
+            z-index: 1;
+        }
+        .attendance-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        /* State Managers */
+        #state-initial, #state-gps, #state-camera, #state-result {
+            display: none;
+        }
+        .active-state {
+            display: block !important;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        .pulse-circle {
+            width: 120px;
+            height: 120px;
+            background: var(--surface);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 32px;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 0 0 rgba(108, 99, 255, 0.4);
+            animation: pulse-ring 2s infinite;
+        }
+        
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(108, 99, 255, 0.4); }
+            70% { box-shadow: 0 0 0 30px rgba(108, 99, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(108, 99, 255, 0); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="flex-center gap-12">
+            <div class="navbar-logo" style="width: 32px; height: 32px; font-size: 1rem;">SA</div>
+            <h3 style="font-size: 1.1rem;">StepAcademy</h3>
+        </div>
+        <div class="flex-center gap-12">
+            <span id="workerName" class="text-muted" style="font-weight: 500;">...</span>
+            <button class="btn btn-ghost btn-sm" onclick="API.logout()">Chiqish</button>
+        </div>
+    </header>
+
+    <div class="attendance-container">
+        <div class="attendance-card">
+            
+            <!-- State: Initial -->
+            <div id="state-initial" class="active-state">
+                <div class="pulse-circle">
+                    <i data-lucide="fingerprint" style="width: 48px; height: 48px;"></i>
+                </div>
+                <h2>Davomatni belgilash</h2>
+                <p class="text-muted mt-16 mb-24">GPS joylashuvingiz va yuz qiyofangiz orqali davomatni tasdiqlang.</p>
+                <button class="btn btn-primary btn-lg w-full" id="btnStart" style="font-size: 1.1rem; padding: 16px;">
+                    <i data-lucide="scan-face"></i> Boshlash
+                </button>
+            </div>
+
+            <!-- State: GPS Check -->
+            <div id="state-gps">
+                <div class="spinner" style="margin: 0 auto 32px; border-top-color: var(--info);"></div>
+                <h3>Joylashuv tekshirilmoqda</h3>
+                <p class="text-muted mt-16">Iltimos, brauzerga GPS koordinatalarini olishga ruxsat bering.</p>
+                <p id="gpsError" class="text-danger mt-16 hidden" style="color: var(--error);"></p>
+                <button class="btn btn-ghost mt-24 hidden" id="btnRetryGps" onclick="attendance.startGpsCheck()">Qayta urinish</button>
+            </div>
+
+            <!-- State: Camera Scan -->
+            <div id="state-camera">
+                <h3 class="mb-16">Yuz skanerlash</h3>
+                <p class="text-muted mb-24" id="scanInstructionText">Yuzingizni ramkaga joylashtiring</p>
+                
+                <div class="face-scan-container">
+                    <video id="scanVideo" autoplay playsinline muted></video>
+                    <div class="face-oval-overlay">
+                        <div class="face-oval" id="faceOval"></div>
+                    </div>
+                </div>
+                
+                <div class="flex-center gap-8 mt-24">
+                    <div class="spinner-sm" id="scanSpinner"></div>
+                    <span id="scanStatus" style="font-weight: 500;">Kameraga to'g'ri qarang...</span>
+                </div>
+            </div>
+
+            <!-- State: Result -->
+            <div id="state-result">
+                <div class="result-icon success" id="resultIcon">
+                    <i data-lucide="check" style="width: 40px; height: 40px;"></i>
+                </div>
+                <h2 id="resultTitle">Tasdiqlandi!</h2>
+                <p class="text-muted mt-16" id="resultDesc">Kelgan vaqtingiz tizimga yozildi.</p>
+                <div class="mt-24 p-16" style="background: var(--surface); border-radius: var(--radius-md);">
+                    <p class="text-muted" style="font-size: 0.9rem;">Belgilangan vaqt</p>
+                    <h1 id="resultTime" style="color: var(--success); margin-top: 4px;">00:00</h1>
+                </div>
+                <button class="btn btn-ghost mt-24" onclick="window.location.reload()">Sahifani yangilash</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/api.js"></script>
+    <script src="/js/attendance.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
